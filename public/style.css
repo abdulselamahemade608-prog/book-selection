@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans Ethiopic",sans-serif;background:#f3f5f9;color:#1b2430}
+main{max-width:900px;margin:0 auto;padding:20px}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h1,h2{margin:0 0 12px}
+input,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #c9d1dc}
+input{width:100%;margin-bottom:10px}
+button{background:#1f6feb;color:#fff;border:0;cursor:pointer}
+button.danger{background:#d93025}
+button.ghost{background:#e8edf5;color:#1b2430}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:140px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #e5e9f0;vertical-align:top}
+.scroll{overflow-x:auto}
+.msg{padding:10px;border-radius:8px;margin:10px 0}
+.err{background:#fde8e8;color:#9b1c1c}
+.ok{background:#e6f6ea;color:#1e6b34}
+.book{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #e0e6ef;border-radius:8px;margin-bottom:8px;cursor:pointer}
+.book input{width:auto;margin:0}
+.badge{padding:2px 8px;border-radius:99px;font-size:12px;background:#e8edf5}
+.badge.done{background:#d8f3df}.badge.verified{background:#fff1c9}
+.hidden{display:none}
