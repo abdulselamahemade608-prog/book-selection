@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>መጽሐፍት ይምረጡ</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1 id="hello">...</h1>
+    <div id="msg"></div>
+    <div id="pick" class="hidden">
+      <p id="limit"></p>
+      <div id="list"></div>
+      <button id="done">Done ✔</button>
+    </div>
+    <div id="final" class="hidden">
+      <p class="msg ok">ምርጫዎ ተመዝግቧል። አመሰግናለሁ!</p>
+      <ul id="chosen"></ul>
+    </div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let max = 5;
+
+function show(text, cls) { $('msg').className = 'msg ' + cls; $('msg').textContent = text; }
+
+function renderFinal(items) {
+  $('pick').classList.add('hidden');
+  $('final').classList.remove('hidden');
+  $('chosen').innerHTML = '';
+  items.forEach(b => {
+    const li = document.createElement('li');
+    li.textContent = b.title + (b.author ? ' — ' + b.author : '');
+    $('chosen').appendChild(li);
+  });
+}
+
+async function init() {
+  const r = await fetch('/api/student/me');
+  if (!r.ok) { location.href = '/index.html'; return; }
+  const me = await r.json();
+  max = me.max;
+  $('hello').textContent = 'ሰላም ' + me.full_name;
+
+  if (me.status === 'done') { renderFinal(me.selected); return; }
+
+  const books = await (await fetch('/api/books')).json();
+  $('limit').textContent = `እስከ ${max} መጽሐፍት ይምረጡ`;
+  $('pick').classList.remove('hidden');
+  books.forEach(b => {
+    const label = document.createElement('label');
+    label.className = 'book';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = b.id;
+    cb.onchange = () => {
+      const n = document.querySelectorAll('#list input:checked').length;
+      if (n > max) { cb.checked = false; show(`ከ${max} በላይ መምረጥ አይቻልም`, 'err'); }
+      else $('msg').textContent = '';
+    };
+    const span = document.createElement('span');
+    span.textContent = b.title + (b.author ? ' — ' + b.author : '');
+    label.append(cb, span);
+    $('list').appendChild(label);
+  });
+}
+
+$('done').onclick = async () => {
+  const ids = [...document.querySelectorAll('#list input:checked')].map(i => Number(i.value));
+  if (!ids.length) return show('ቢያንስ አንድ መጽሐፍ ይምረጡ', 'err');
+  if (!confirm('ከጨረሱ በኋላ መቀየር አይቻልም። እርግጠኛ ነዎት?')) return;
+  $('done').disabled = true;
+  const r = await fetch('/api/student/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ bookIds: ids })
+  });
+  const d = await r.json();
+  if (!r.ok) { show(d.error || 'ስህተት', 'err'); $('done').disabled = false; return; }
+  init();
+};
+
+init();
+</script>
+</body>
+</html>
