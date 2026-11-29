@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>መጽሐፍ መምረጫ</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>📚 መጽሐፍ መምረጫ</h1>
+    <p>የፋይዳ ቁጥርዎን ያስገቡ። OTP በፋይዳ በኩል ወደ ስልክዎ ይላካል።</p>
+    <div id="msg"></div>
+    <input id="fayda" inputmode="numeric" placeholder="የፋይዳ ቁጥር (FIN 12 / FAN 16 አሃዝ)">
+    <button id="go">ቀጥል</button>
+  </div>
+</main>
+<script>
+const msg = document.getElementById('msg');
+const err = new URLSearchParams(location.search).get('err');
+if (err) { msg.className = 'msg err'; msg.textContent = err; }
+
+document.getElementById('go').onclick = async () => {
+  const btn = document.getElementById('go');
+  btn.disabled = true;
+  msg.className = ''; msg.textContent = '';
+  try {
+    const r = await fetch('/api/student/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fayda_number: document.getElementById('fayda').value })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'ስህተት');
+    location.href = d.url;
+  } catch (e) {
+    msg.className = 'msg err'; msg.textContent = e.message;
+    btn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
